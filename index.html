@@ -10,16 +10,16 @@
 <meta property="og:image" content="https://sierra-originals.github.io/img/share.jpg">
 <meta property="og:url" content="https://sierra-originals.github.io/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/logo.png">
+<link rel="icon" href="img/logo.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- B612 is the typeface Airbus commissioned for its cockpit screens -->
 <link href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="#top"><img src="img/logo.png" alt="" width="44" height="44"><span>Sierra Originals</span></a>
+  <a class="brand" href="#top"><img src="img/logo.png?v=2" alt="" width="44" height="44"><span>Sierra Originals</span></a>
   <nav aria-label="Main"><a href="#videos">Videos</a><a href="#levers">Thrust levers</a><a href="#shots">Screenshots</a><a href="#skytune">SkyTune</a><a href="#setup">My setup</a></nav>
   <a class="btn small" href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1">Subscribe</a>
 </header>
@@ -37,11 +37,11 @@
   <h2>Videos</h2>
   <div class="video-grid">
     <a class="short" href="https://www.youtube.com/shorts/M6aXMswI4sk">
-      <img src="img/short.jpg" width="540" height="960" alt="A pixel bird in a captain's hat in front of an A320, with the words Meet my new co-pilot">
+      <img src="img/short.jpg?v=2" width="540" height="960" alt="A pixel bird in a captain's hat in front of an A320, with the words Meet my new co-pilot">
       <span class="cap"><strong>My flight bag has Flappy Bird?!</strong>Watch the Short</span>
     </a>
     <div class="next">
-      <img src="img/winctrl.jpg" width="1120" height="630" loading="lazy" alt="A WINCTRL throttle saying I'm on the right, under the words Set it to left">
+      <a class="pic" href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1"><img src="img/winctrl.jpg?v=2" width="1120" height="630" alt="A WINCTRL throttle saying I'm on the right, under the words Set it to left"></a>
       <h3>Next up: the WINCTRL setup guide</h3>
       <p>My throttle sits on the right side of my desk, and I had to tell it that it's on the left. This one covers every setting and every button for the Fenix, start to finish.</p>
       <a class="text" href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1">Subscribe to catch it</a>
@@ -78,11 +78,11 @@
   <div class="wrap">
     <h2>From my sim</h2>
     <div class="shot-grid">
-      <figure class="wide"><img src="img/g-innsbruck.jpg" width="1600" height="900" loading="lazy" alt="British Airways, Transavia and Air Dolomiti aircraft parked below the mountains"><figcaption>British Airways, Transavia and Air Dolomiti on the same apron</figcaption></figure>
-      <figure><img src="img/g-landing.jpg" width="1200" height="784" loading="lazy" alt="easyJet A320neo about to land over rows of houses"><figcaption>Over the houses, gear down</figcaption></figure>
-      <figure><img src="img/g-pushback.jpg" width="1200" height="661" loading="lazy" alt="Menzies tug connected to the nose wheel of an easyJet A320neo"><figcaption>Ready for pushback</figcaption></figure>
-      <figure><img src="img/g-contrail.jpg" width="1200" height="864" loading="lazy" alt="Silhouette of an easyJet A320neo at dusk with a bright contrail behind it"><figcaption>Traffic crossing at dusk</figcaption></figure>
-      <figure><img src="img/g-wing.jpg" width="900" height="831" loading="lazy" alt="Night view of an easyJet wing and city lights from a cabin window"><figcaption>The window seat</figcaption></figure>
+      <figure class="wide"><a class="zoom" href="img/g-innsbruck.jpg?v=2"><img src="img/g-innsbruck.jpg?v=2" width="1600" height="900" alt="British Airways, Transavia and Air Dolomiti aircraft parked below the mountains"></a><figcaption>British Airways, Transavia and Air Dolomiti on the same apron</figcaption></figure>
+      <figure><a class="zoom" href="img/g-landing.jpg?v=2"><img src="img/g-landing.jpg?v=2" width="1200" height="784" alt="easyJet A320neo about to land over rows of houses"></a><figcaption>Over the houses, gear down</figcaption></figure>
+      <figure><a class="zoom" href="img/g-pushback.jpg?v=2"><img src="img/g-pushback.jpg?v=2" width="1200" height="661" alt="Menzies tug connected to the nose wheel of an easyJet A320neo"></a><figcaption>Ready for pushback</figcaption></figure>
+      <figure><a class="zoom" href="img/g-contrail.jpg?v=2"><img src="img/g-contrail.jpg?v=2" width="1200" height="864" alt="Silhouette of an easyJet A320neo at dusk with a bright contrail behind it"></a><figcaption>Traffic crossing at dusk</figcaption></figure>
+      <figure><a class="zoom" href="img/g-wing.jpg?v=2"><img src="img/g-wing.jpg?v=2" width="900" height="831" alt="Night view of an easyJet wing and city lights from a cabin window"></a><figcaption>The window seat</figcaption></figure>
     </div>
   </div>
 </section>
@@ -124,6 +124,7 @@
     <p class="legal">For flight simulation only. Not affiliated with Airbus, Fenix Simulations, WINCTRL, Microsoft or any airline. Aircraft pictures were taken in Microsoft Flight Simulator.</p>
   </div>
 </footer>
-<script src="script.js"></script>
+<dialog id="viewer" aria-label="Enlarged screenshot"><button type="button" class="btn small">Close</button><img alt=""><p></p></dialog>
+<script src="script.js?v=2"></script>
 </body>
 </html>

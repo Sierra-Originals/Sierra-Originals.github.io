@@ -26,3 +26,29 @@ function set(i) {
 }
 $('lv').addEventListener('input', e => set(+e.target.value));
 set(2);
+
+// If a picture fails to load, ask for a fresh copy, up to four times
+document.querySelectorAll('img').forEach(img => {
+  let tries = 0;
+  const again = () => {
+    if (!img.getAttribute('src') || tries >= 4) return;
+    const file = img.src.split('?')[0];
+    setTimeout(() => { if (img.src.split('?')[0] === file) img.src = file + '?r=' + Date.now(); }, 300 * ++tries);
+  };
+  img.addEventListener('error', again);
+  img.addEventListener('load', () => { tries = 0; });
+  if (img.complete && !img.naturalWidth) again();
+});
+
+// Click a screenshot to see it bigger
+const viewer = $('viewer');
+document.querySelectorAll('.zoom').forEach(a => a.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || !viewer.showModal) return;
+  e.preventDefault();
+  const small = a.querySelector('img'), big = viewer.querySelector('img');
+  big.src = small.src; big.alt = small.alt;
+  viewer.querySelector('p').textContent = a.parentElement.querySelector('figcaption').textContent;
+  viewer.showModal();
+}));
+viewer.querySelector('button').addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
