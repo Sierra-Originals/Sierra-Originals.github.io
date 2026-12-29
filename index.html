@@ -2,129 +2,139 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sierra Originals: A320 tutorials for Microsoft Flight Simulator</title>
-<meta name="description" content="Fenix A320 tutorials, honest gear tests and performance fixes for Microsoft Flight Simulator 2024, plus SkyTune, a free performance tool for Windows.">
+<meta name="description" content="Sam flies the Fenix A320 in Microsoft Flight Simulator 2024 and makes videos about it. Work the thrust levers in your browser, or download SkyTune, his free app for finding out why your sim stutters.">
+<meta name="theme-color" content="#0b1c42">
+<link rel="canonical" href="https://sierra-originals.github.io/">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Sierra Originals">
-<meta property="og:description" content="Fenix A320 tutorials, honest gear tests and MSFS fixes.">
+<meta property="og:description" content="A320 videos for MSFS 2024, and a set of thrust levers you can fly in your browser.">
 <meta property="og:image" content="https://sierra-originals.github.io/img/share.jpg">
 <meta property="og:url" content="https://sierra-originals.github.io/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/logo.png?v=2">
+<link rel="icon" href="img/logo.png?v=7">
+<link rel="preload" as="image" href="img/hero.webp?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- B612 is the typeface Airbus commissioned for its cockpit screens -->
-<link href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<!-- B612 is the typeface Airbus commissioned for its cockpit screens. Barlow matches the lettering in the channel's videos. -->
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar">
-  <a class="brand" href="#top"><img src="img/logo.png?v=2" alt="" width="44" height="44"><span>Sierra Originals</span></a>
-  <nav aria-label="Main"><a href="#videos">Videos</a><a href="#levers">Thrust levers</a><a href="#shots">Screenshots</a><a href="#skytune">SkyTune</a><a href="#setup">My setup</a></nav>
+<header class="bar" id="bar">
+  <a class="brand" href="#top"><img src="img/logo.png?v=7" alt="" width="44" height="44"><span>Sierra Originals</span></a>
+  <nav aria-label="Main"><a href="#fly">Fly it</a><a href="#videos">Videos</a><a href="#pictures">Pictures</a><a href="#skytune">SkyTune</a><a href="#setup">My setup</a></nav>
   <a class="btn small" href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1">Subscribe</a>
 </header>
 
 <main id="main">
 <section class="hero" id="top">
-  <div class="hero-text">
-    <h1>Fly the A320 properly, from your desk</h1>
-    <p>I'm Sam. I fly UK and European short-haul in the Fenix A319, A320 and A321, and I show you how it's done in Microsoft Flight Simulator 2024. You don't need a £3,000 PC.</p>
-    <div class="row"><a class="btn" href="https://www.youtube.com/@Sierra-Originals">Watch on YouTube</a><a class="btn ghost" href="#skytune">Get SkyTune free</a></div>
+  <video id="sky" muted loop playsinline preload="none" poster="img/hero.webp?v=7" aria-hidden="true" tabindex="-1"><source src="img/hero.mp4?v=7" type="video/mp4"></video>
+  <div class="wrap hero-text">
+    <h1>Fly the A320 properly</h1>
+    <p>I'm Sam. I fly short-haul around the UK and Europe in the Fenix A319, A320 and A321, and I make videos about how to do it in MSFS 2024. My graphics card is a 3070 Ti, so you don't need a £3,000 PC either.</p>
+    <div class="row"><a class="btn big" href="#fly">Try a take-off</a><a class="btn big light" href="https://www.youtube.com/@Sierra-Originals">Watch on YouTube</a></div>
+  </div>
+  <div class="wrap hero-foot"><p>One of my flights in MSFS 2024, in the iniBuilds A320neo V2</p><button type="button" id="pause" hidden>Pause video</button></div>
+</section>
+
+<section class="fly" id="fly">
+  <div class="wrap">
+    <div class="fly-head">
+      <h2>You have control</h2>
+      <p>This is the main flight display from an A320. You move the thrust levers and I've left the rest to the autopilot. Getting up and back down takes about a minute.</p>
+    </div>
+    <div class="deck">
+      <div class="screen">
+        <canvas id="pfd" width="600" height="600" role="img" aria-label="Airbus primary flight display showing speed, altitude, heading and the active flight modes"></canvas>
+        <p class="callout" id="callout" aria-hidden="true"></p>
+      </div>
+      <div class="side">
+        <div class="task" aria-live="polite"><h3 id="task"></h3><p id="why"></p><div class="row" id="after" hidden><button type="button" class="btn" id="again">Fly again</button><a href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1">Subscribe for the full guides</a></div></div>
+        <div class="levers">
+          <svg id="quad" viewBox="0 0 520 300" aria-hidden="true">
+            <path class="plate" d="M36 300 A224 224 0 0 1 484 300 Z"/>
+            <g id="ticks"></g>
+            <g id="lever"><rect x="249" y="66" width="22" height="234" rx="5" class="arm"/><rect x="216" y="38" width="88" height="48" rx="12" class="grip"/><rect x="228" y="50" width="52" height="5" rx="2.5" class="rib"/><rect x="228" y="60" width="52" height="5" rx="2.5" class="rib"/><rect x="228" y="70" width="52" height="5" rx="2.5" class="rib"/><circle cx="304" cy="62" r="9" class="red"/></g>
+            <circle cx="260" cy="300" r="36" class="hub"/>
+          </svg>
+          <input type="range" id="lv" min="0" max="4" step="1" value="1" aria-label="Thrust levers">
+          <div class="stops" id="stops"></div>
+          <p class="detent" id="detent"></p>
+        </div>
+      </div>
+    </div>
+    <p class="small">A real flight takes a lot longer, so I've squeezed the climb and descent. The lever positions and the modes along the top follow the real A320.</p>
   </div>
 </section>
 
 <section class="videos wrap" id="videos">
   <h2>Videos</h2>
   <div class="video-grid">
-    <a class="short" href="https://www.youtube.com/shorts/M6aXMswI4sk">
-      <img src="img/short.jpg?v=2" width="540" height="960" alt="A pixel bird in a captain's hat in front of an A320, with the words Meet my new co-pilot">
-      <span class="cap"><strong>My flight bag has Flappy Bird?!</strong>Watch the Short</span>
-    </a>
-    <div class="next">
-      <a class="pic" href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1"><img src="img/winctrl.jpg?v=2" width="1120" height="630" alt="A WINCTRL throttle saying I'm on the right, under the words Set it to left"></a>
-      <h3>Next up: the WINCTRL setup guide</h3>
-      <p>My throttle sits on the right side of my desk, and I had to tell it that it's on the left. This one covers every setting and every button for the Fenix, start to finish.</p>
-      <a class="text" href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1">Subscribe to catch it</a>
+    <div class="player tall" data-id="M6aXMswI4sk" data-title="My flight bag has Flappy Bird?!">
+      <a href="https://www.youtube.com/shorts/M6aXMswI4sk"><img src="img/short.webp?v=7" width="540" height="960" loading="lazy" alt="A pixel bird in a captain's hat in front of an A320, with the words Meet my new co-pilot"><span class="play" aria-hidden="true"></span><span class="sr">Play My flight bag has Flappy Bird?!</span></a>
     </div>
-  </div>
-</section>
-
-<section class="levers" id="levers">
-  <div class="wrap lever-grid">
-    <div>
-      <h2>What each thrust lever click means</h2>
-      <p>Airbus levers click into set positions called detents. Move the lever to see what each one does.</p>
-      <div class="quadrant">
-        <svg viewBox="0 0 520 330" aria-hidden="true">
-          <path class="plate" d="M40 330 A220 220 0 0 1 480 330 Z"/>
-          <g id="ticks"></g>
-          <g id="lever"><rect x="250" y="92" width="20" height="238" rx="4" class="arm"/><rect x="222" y="62" width="76" height="44" rx="12" class="grip"/><circle cx="298" cy="84" r="9" class="red"/></g>
-          <circle cx="260" cy="330" r="34" class="hub"/>
-        </svg>
-        <input type="range" id="lv" min="0" max="4" step="1" value="2" aria-label="Thrust lever position">
-        <div class="stops" id="stops"></div>
+    <div class="video-text">
+      <div class="now"><h3>My flight bag has Flappy Bird?!</h3><p>I use efbX for charts and weather while I fly. It also has Flappy Bird hidden in it, which I did not expect from a flight bag, so I made a Short about it.</p></div>
+      <div class="next">
+        <img src="img/winctrl.webp?v=7" width="1120" height="630" loading="lazy" alt="A WINCTRL throttle saying I'm on the right, under the words Set it to left">
+        <div><h3>Next up: the WINCTRL setup guide</h3>
+        <p>My throttle sits on the right side of my desk, and I had to tell it that it's on the left. I'll explain why, then go through how I set up the stick and throttle for the Fenix.</p>
+        <a class="text" href="https://www.youtube.com/@Sierra-Originals?sub_confirmation=1">Subscribe on YouTube</a></div>
       </div>
     </div>
-    <div class="readout" aria-live="polite">
-      <p class="mode" id="mode"></p>
-      <h3 id="name"></h3>
-      <p id="what"></p>
-      <p class="when" id="when"></p>
-    </div>
   </div>
 </section>
 
-<section class="shots" id="shots">
+<section class="pictures" id="pictures" aria-label="Pictures from my sim">
+  <figure><img src="img/p-pushback.webp?v=7" srcset="img/p-pushback-s.webp?v=7 1000w, img/p-pushback.webp?v=7 1920w" sizes="(max-width:700px) 180vw, 100vw" loading="lazy" style="object-position:62% 50%" alt="Menzies tug connected to the nose wheel of an easyJet A320neo"><figcaption><h2>From pushback to landing</h2>My own screenshots, put in order so they look like one long day. Nothing has gone wrong yet.</figcaption></figure>
+  <figure><img src="img/p-climb.webp?v=7" srcset="img/p-climb-s.webp?v=7 1000w, img/p-climb.webp?v=7 1920w" sizes="(max-width:700px) 180vw, 100vw" loading="lazy" style="object-position:54% 50%" alt="easyJet A320neo climbing past sunlit clouds"><figcaption>Climbing out past the clouds</figcaption></figure>
+  <figure><img src="img/p-sunset.webp?v=7" srcset="img/p-sunset-s.webp?v=7 1000w, img/p-sunset.webp?v=7 1920w" sizes="(max-width:700px) 180vw, 100vw" loading="lazy" style="object-position:40% 50%" alt="A320neo banking over a motorway in golden evening light"><figcaption>Following the motorway at sunset</figcaption></figure>
+  <figure><img src="img/p-dusk.webp?v=7" srcset="img/p-dusk-s.webp?v=7 1000w, img/p-dusk.webp?v=7 1920w" sizes="(max-width:700px) 180vw, 100vw" loading="lazy" style="object-position:55% 50%" alt="Silhouette of an easyJet A320neo at dusk with a bright contrail behind it"><figcaption>Traffic crossing at dusk</figcaption></figure>
+  <figure><img src="img/p-night.webp?v=7" srcset="img/p-night-s.webp?v=7 1000w, img/p-night.webp?v=7 1920w" sizes="(max-width:700px) 180vw, 100vw" loading="lazy" style="object-position:36% 50%" alt="Night view of an easyJet wing and city lights from a cabin window"><figcaption>The window seat</figcaption></figure>
+  <figure><img src="img/p-landing.webp?v=7" srcset="img/p-landing-s.webp?v=7 1000w, img/p-landing.webp?v=7 1920w" sizes="(max-width:700px) 180vw, 100vw" loading="lazy" style="object-position:54% 50%" alt="easyJet A320neo about to land over rows of houses"><figcaption>Over the houses, gear down</figcaption></figure>
+</section>
+
+<section class="skytune" id="skytune">
   <div class="wrap">
-    <h2>From my sim</h2>
-    <div class="shot-grid">
-      <figure class="wide"><a class="zoom" href="img/g-innsbruck.jpg?v=2"><img src="img/g-innsbruck.jpg?v=2" width="1600" height="900" alt="British Airways, Transavia and Air Dolomiti aircraft parked below the mountains"></a><figcaption>British Airways, Transavia and Air Dolomiti on the same apron</figcaption></figure>
-      <figure><a class="zoom" href="img/g-landing.jpg?v=2"><img src="img/g-landing.jpg?v=2" width="1200" height="784" alt="easyJet A320neo about to land over rows of houses"></a><figcaption>Over the houses, gear down</figcaption></figure>
-      <figure><a class="zoom" href="img/g-pushback.jpg?v=2"><img src="img/g-pushback.jpg?v=2" width="1200" height="661" alt="Menzies tug connected to the nose wheel of an easyJet A320neo"></a><figcaption>Ready for pushback</figcaption></figure>
-      <figure><a class="zoom" href="img/g-contrail.jpg?v=2"><img src="img/g-contrail.jpg?v=2" width="1200" height="864" alt="Silhouette of an easyJet A320neo at dusk with a bright contrail behind it"></a><figcaption>Traffic crossing at dusk</figcaption></figure>
-      <figure><a class="zoom" href="img/g-wing.jpg?v=2"><img src="img/g-wing.jpg?v=2" width="900" height="831" alt="Night view of an easyJet wing and city lights from a cabin window"></a><figcaption>The window seat</figcaption></figure>
+    <div class="sky-top">
+      <div>
+        <h2>I made an app for stutters</h2>
+        <p>It's called SkyTune, it's free, and it runs on Windows. You record a test of 30, 60 or 90 seconds, change one setting, then test again to see if it helped.</p>
+        <p>It also tells you whether your processor or your graphics card is the likely problem. It can change graphics settings in MSFS 2020 and 2024, and NVIDIA settings too. You see each NVIDIA change first, and it keeps a record so you can go back.</p>
+        <div class="row"><a class="btn big" href="https://github.com/Sierra-Originals/SkyTune/releases/latest">Download SkyTune free</a><a class="text" href="https://flightsim.to/addon/117307/sky-tune">View on Flightsim.to</a></div>
+        <p class="small">About 190 MB. The installer isn't signed, so Windows may warn you when you open it.</p>
+      </div>
+      <div class="player" data-id="nOKMHJpud8Q" data-title="SkyTune in 41 seconds">
+        <a href="https://www.youtube.com/watch?v=nOKMHJpud8Q"><img src="img/skytune.webp?v=7" width="1400" height="815" loading="lazy" alt="SkyTune saying: your processor is holding things back, start with less AI traffic and people"><span class="play" aria-hidden="true"></span><span class="sr">Play SkyTune in 41 seconds</span></a>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="skytune wrap" id="skytune">
-  <div>
-    <h2>SkyTune, my free performance tool</h2>
-    <p>SkyTune helps you find out what's slowing your sim down. You record a short test, change one setting, test again, and it tells you in plain English whether it helped.</p>
-    <div class="row"><a class="btn" href="https://github.com/Sierra-Originals/SkyTune/releases/latest">Download SkyTune</a><a class="text" href="https://flightsim.to/addon/117307/sky-tune">View on Flightsim.to</a></div>
-    <p class="note">For Windows. The installer isn't signed, so Windows may show a warning when you open it.</p>
-  </div>
+<section class="setup wrap" id="setup">
+  <h2>What I fly with</h2>
   <dl>
-    <div><dt>Test your frame rate</dt><dd>Record 30, 60 or 90 seconds and compare before and after.</dd></div>
-    <div><dt>Find the bottleneck</dt><dd>See whether your processor or graphics card is the likely limit.</dd></div>
-    <div><dt>Tune MSFS 2020 and 2024</dt><dd>Graphics presets, advice and cache cleanup built for the sim.</dd></div>
-    <div><dt>Change NVIDIA settings safely</dt><dd>Preview each change first, with recovery records kept.</dd></div>
+    <div><dt>Aircraft</dt><dd>Fenix A319, A320 and A321</dd></div>
+    <div><dt>Sidestick</dt><dd>WINCTRL URSA MINOR Airline Joystick</dd></div>
+    <div><dt>Throttle</dt><dd>WINCTRL 32 Throttle Metal with 32 PAC</dd></div>
+    <div><dt>Graphics card</dt><dd>RTX 3070 Ti</dd></div>
+    <div><dt>Processor</dt><dd>Ryzen 7 8700F</dd></div>
+    <div><dt>Memory</dt><dd>32 GB</dd></div>
   </dl>
-</section>
-
-<section class="setup" id="setup">
-  <div class="wrap">
-    <h2>What I fly with</h2>
-    <table>
-      <tr><th scope="row">Aircraft</th><td>Fenix A319, A320 and A321</td></tr>
-      <tr><th scope="row">Sidestick</th><td>WINCTRL URSA MINOR Airline Joystick</td></tr>
-      <tr><th scope="row">Throttle</th><td>WINCTRL 32 Throttle Metal with 32 PAC</td></tr>
-      <tr><th scope="row">Graphics card</th><td>RTX 3070 Ti</td></tr>
-      <tr><th scope="row">Processor</th><td>Ryzen 7 8700F</td></tr>
-      <tr><th scope="row">Memory</th><td>32 GB</td></tr>
-    </table>
-  </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p class="join">Got a question about the A320? <a href="https://discord.gg/dyBVCgPCpE">Ask in the Discord</a></p>
+    <h2>Stuck on something in the A320?</h2>
+    <p><a class="btn big light" href="https://discord.gg/dyBVCgPCpE">Ask in the Discord</a></p>
     <nav aria-label="Links"><a href="https://www.youtube.com/@Sierra-Originals">YouTube</a><a href="https://discord.gg/dyBVCgPCpE">Discord</a><a href="https://github.com/Sierra-Originals/SkyTune">GitHub</a><a href="https://flightsim.to/addon/117307/sky-tune">Flightsim.to</a></nav>
-    <p class="legal">For flight simulation only. Not affiliated with Airbus, Fenix Simulations, WINCTRL, Microsoft or any airline. Aircraft pictures were taken in Microsoft Flight Simulator.</p>
+    <p class="legal">For flight simulation only. Not affiliated with Airbus, Fenix Simulations, iniBuilds, WINCTRL, Microsoft or any airline. Aircraft pictures and video were taken in Microsoft Flight Simulator.</p>
   </div>
 </footer>
-<dialog id="viewer" aria-label="Enlarged screenshot"><button type="button" class="btn small">Close</button><img alt=""><p></p></dialog>
-<script src="script.js?v=2"></script>
+<nav class="thumb" aria-label="Quick links"><a href="#fly">Fly it</a><a href="#videos">Videos</a><a href="#pictures">Pictures</a><a href="#skytune">SkyTune</a></nav>
+<script src="script.js?v=7"></script>
 </body>
 </html>
