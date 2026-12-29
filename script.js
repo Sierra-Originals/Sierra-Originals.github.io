@@ -236,3 +236,65 @@ S = fresh(); size(); restart();
 addEventListener('resize', size); document.addEventListener('visibilitychange', wake);
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(cv);
 if (document.fonts) Promise.all(['20px "B612 Mono"'].map(f => document.fonts.load(f))).then(draw);
+
+// ---------- Departure board: each letter flips through a few others before it lands ----------
+const FLAPS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const rows = [...document.querySelectorAll('#board a')].map(a => {
+  const cells = [];
+  a.dataset.row.split('|').forEach((w, n) => {
+    const word = document.createElement('span'); word.className = 'word'; word.ariaHidden = 'true';
+    [...w.padEnd(n ? 8 : 17)].forEach(ch => { const c = document.createElement('i'); c.textContent = ch; word.append(c); cells.push([c, ch]); });
+    a.append(word);
+  });
+  a.addEventListener('click', e => {
+    const box = a.dataset.play && document.querySelector(`.player[data-id="${a.dataset.play}"]`);
+    if (!box || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    const link = box.querySelector('a'); if (link) link.click();
+  });
+  return cells;
+});
+if (!calm) new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  rows.forEach((cells, r) => cells.forEach(([c, ch], i) => {
+    let left = 5 + r * 4 + Math.floor(i / 2) + Math.floor(Math.random() * 4);
+    const flip = () => {
+      c.textContent = left-- > 0 ? FLAPS[Math.floor(Math.random() * 36)] : ch;
+      c.animate([{ transform: 'scaleY(.55)' }, { transform: 'none' }], 60);
+      if (left >= 0) setTimeout(flip, 62);
+    };
+    flip();
+  }));
+}, { threshold: .4 }).observe($('board'));
+
+// ---------- Flight path above the pictures ----------
+const pics = $('pictures'), figs = [...pics.querySelectorAll('figure')], route = $('route');
+const [ahead, flown, jet] = route.querySelectorAll('path'), rsvg = route.querySelector('svg');
+const legs = ['Pushback', 'Climb', 'Sunset', 'Dusk', 'Night', 'Landing'].map((t, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+  b.onclick = () => scrollTo({ top: picsTop() + i * figs[0].offsetHeight + 1, behavior: calm ? 'auto' : 'smooth' });
+  route.querySelector('.legs').append(b); return b;
+});
+const picsTop = () => pics.getBoundingClientRect().top + scrollY;
+const ease = t => t * t * (3 - 2 * t), height = p => p < .06 ? 0 : p < .36 ? ease((p - .06) / .3) : p < .66 ? 1 : p < .97 ? 1 - ease((p - .66) / .31) : 0;
+let drawnW = 0, len = 0;
+function flyRoute() {
+  const w = rsvg.clientWidth, h = rsvg.clientHeight; if (!w) return;
+  const at = p => [20 + p * (w - 40), h - 8 - height(p) * (h - 20)];
+  if (w !== drawnW) {
+    drawnW = w; route.firstElementChild.style.top = bar.offsetHeight - 1 + 'px';
+    const d = 'M' + Array.from({ length: 121 }, (_, i) => at(i / 120).map(n => n.toFixed(1)).join(' ')).join('L');
+    ahead.setAttribute('d', d); flown.setAttribute('d', d); len = flown.getTotalLength();
+  }
+  const p = Math.max(0, Math.min(1, (scrollY - picsTop()) / (figs[0].offsetHeight * (figs.length - 1))));
+  const [x, y] = at(p), [x2, y2] = at(Math.min(1, p + .01)), [x1, y1] = at(Math.max(0, p - .01));
+  // find how much of the line is behind the aircraft
+  let lo = 0, hi = len; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; flown.getPointAtLength(m).x < x ? lo = m : hi = m; }
+  flown.style.strokeDasharray = `${lo} ${len + 10}`;
+  jet.setAttribute('transform', `translate(${x} ${y - 5}) rotate(${Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI})`);
+  const now = Math.round(p * (figs.length - 1));
+  legs.forEach((b, i) => i === now ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+}
+let queued = false;
+const queueRoute = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; flyRoute(); }); } };
+addEventListener('scroll', queueRoute, { passive: true }); addEventListener('resize', queueRoute); flyRoute();
